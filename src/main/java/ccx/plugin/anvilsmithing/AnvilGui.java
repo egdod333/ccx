@@ -32,7 +32,7 @@ import static java.lang.Math.PI;
 
 public class AnvilGui implements Listener {
     public static class AnvilInventoryCustom implements InventoryHolder {
-        private static final ItemStack PLACEHOLDER_ITEM =ItemStack.of(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+        private static final ItemStack PLACEHOLDER_ITEM=ItemStack.of(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
         public UUID user=null;
         public Location location;
         public ItemDisplay leftDisplay=null,rightDisplay=null;
@@ -45,12 +45,12 @@ public class AnvilGui implements Listener {
         private final Inventory inventory;
         public AnvilInventoryCustom(Location loc,ItemStack left,ItemStack right){
             location=loc;
-            inventory=Main.SERVER.createInventory(this,9,Component.text(":3"));
+            inventory=Main.SERVER.createInventory(this,9,Component.text("Anvil"));
             inventory.setStorageContents(new ItemStack[]{
                 PLACEHOLDER_ITEM.clone(),PLACEHOLDER_ITEM.clone(),PLACEHOLDER_ITEM.clone(),
                 (left==null)?ItemStack.of(Material.AIR):left,PLACEHOLDER_ITEM.clone(),(right==null)?ItemStack.of(Material.AIR):right,
                 PLACEHOLDER_ITEM.clone(),PLACEHOLDER_ITEM.clone(),PLACEHOLDER_ITEM.clone()});
-            updateDisplayEntities();
+//            updateDisplayEntities();
         }
         public void cleanup(){
             if(Main.PLUGIN.isEnabled()){INVENTORIES.remove(location.getBlock().getState());}else{
@@ -91,9 +91,8 @@ public class AnvilGui implements Listener {
             }else if((b.getFacing()==BlockFace.EAST)||(b.getFacing()==BlockFace.WEST)){
                 axis=Axis.X;
             }else{Main.LOG.warning("anvil at "+location+" has unknown facing property "+b.getFacing());return;}
-            AxisAngle4f leftRot=new AxisAngle4f((float)(PI/2),0,0,1);
-//            AxisAngle4f rightRot=new AxisAngle4f((float)PI,(axis==Axis.Z)?1:0,0,0);
-            AxisAngle4f rightRot=new AxisAngle4f(0,0,0,0);
+            AxisAngle4f leftRot=new AxisAngle4f((float)(PI/2),1,0,0);
+            AxisAngle4f rightRot=new AxisAngle4f((float)(PI/2),0,(axis==Axis.Z)?1:0,0);
             left_offset =new Vector3f(0.5f+(axis==Axis.X?offset:0),1,0.5f+(axis==Axis.Z?offset:0));
             right_offset=new Vector3f(0.5f-(axis==Axis.X?offset:0),1,0.5f-(axis==Axis.Z?offset:0));
             Objects.requireNonNullElseGet(leftDisplay,
@@ -101,10 +100,10 @@ public class AnvilGui implements Listener {
                     for (ItemDisplay e:location.getNearbyEntitiesByType(ItemDisplay.class,0.01)){
                         if(rightDisplay==e){continue;}
                         Main.LOG.info("reusing left item display");
-                        return leftDisplay=e;
+                        return (leftDisplay=e);
                     }
                     Main.LOG.info("making new left item display");
-                    return leftDisplay=location.getWorld().spawn(location, ItemDisplay.class);
+                    return (leftDisplay=location.getWorld().spawn(location, ItemDisplay.class));
                 }
             ).setTransformation(new Transformation(
                 left_offset,
@@ -118,10 +117,10 @@ public class AnvilGui implements Listener {
                     for (ItemDisplay e:location.getNearbyEntitiesByType(ItemDisplay.class,0.01)){
                         if(leftDisplay==e){continue;}
                         Main.LOG.info("reusing right item display");
-                        return rightDisplay=e;
+                        return (rightDisplay=e);
                     }
                     Main.LOG.info("making new right item display");
-                    return rightDisplay=location.getWorld().spawn(location, ItemDisplay.class);
+                    return (rightDisplay=location.getWorld().spawn(location, ItemDisplay.class));
                 }
             ).setTransformation(new Transformation(
                 right_offset,
