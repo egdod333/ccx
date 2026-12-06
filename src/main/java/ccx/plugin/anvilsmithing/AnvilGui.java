@@ -91,8 +91,8 @@ public class AnvilGui implements Listener {
             }else if((b.getFacing()==BlockFace.EAST)||(b.getFacing()==BlockFace.WEST)){
                 axis=Axis.X;
             }else{Main.LOG.warning("anvil at "+location+" has unknown facing property "+b.getFacing());return;}
-            AxisAngle4f leftRot=new AxisAngle4f((float)(PI/2),1,0,0);
-            AxisAngle4f rightRot=new AxisAngle4f((float)(PI/2),0,(axis==Axis.Z)?1:0,0);
+            AxisAngle4f leftRot=new AxisAngle4f((float)(PI/2),(axis==Axis.Z)?1:0,0,0);
+            AxisAngle4f rightRot=new AxisAngle4f((float)(PI/2),(axis==Axis.X)?1:0,0,(axis==Axis.Z)?1:0);
             left_offset =new Vector3f(0.5f+(axis==Axis.X?offset:0),1,0.5f+(axis==Axis.Z?offset:0));
             right_offset=new Vector3f(0.5f-(axis==Axis.X?offset:0),1,0.5f-(axis==Axis.Z?offset:0));
             Objects.requireNonNullElseGet(leftDisplay,
@@ -150,9 +150,9 @@ public class AnvilGui implements Listener {
                 }
                 ArrayList<byte[]> l1 = new ArrayList<>();
                 ItemStack lItem=v.getLeftItem();
-                if(lItem!=null){l1.add(lItem.serializeAsBytes());}else{l1.add(ItemStack.of(Material.AIR).serializeAsBytes());}
+                if((lItem!=null)&&(!lItem.isEmpty())){l1.add(lItem.serializeAsBytes());}else{l1.add(ItemStack.of(Material.AIR).serializeAsBytes());}
                 ItemStack rItem=v.getRightItem();
-                if(rItem!=null){l1.add(rItem.serializeAsBytes());}else{l1.add(ItemStack.of(Material.AIR).serializeAsBytes());}
+                if((rItem!=null)&&(!rItem.isEmpty())){l1.add(rItem.serializeAsBytes());}else{l1.add(ItemStack.of(Material.AIR).serializeAsBytes());}
                 l.add(l1);
                 coords.add(k.getX());
                 coords.add(k.getY());
