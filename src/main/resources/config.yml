@@ -1,0 +1,31 @@
+anvils:
+  background_item: minecraft:light_gray_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=""]
+  invalid_item:    minecraft:barrier[minecraft:max_stack_size=1,minecraft:custom_name=""]
+  button_items:
+    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="1"]
+    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="2"]
+    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="3"]
+    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="4"]
+    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="5"]
+    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="6"]
+    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="7"]
+    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="8"]
+  anvil_blocks:
+    - minecraft:anvil
+    - minecraft:chipped_anvil
+    - minecraft:damaged_anvil
+  hammer_items:
+    - minecraft:mace
+  recipes:
+    - {
+        in1: minecraft:iron_ingot,
+        in2: minecraft:iron_ingot,
+        out: minecraft:iron_pickaxe,
+        seq: [0,1,0]
+    }
+    - {
+        in1: {item: minecraft:dirt,cnt: 8},
+        in2: minecraft:diamond,
+        out: {item: minecraft:diamond,cnt: 9},
+        seq: [0,1,2]
+    }

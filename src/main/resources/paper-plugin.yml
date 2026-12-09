@@ -3,5 +3,5 @@ version: 1.0.0
 main: ccx.plugin.Main
 description: :3
 author: CCX team
-api-version: 26.3
+api-version: '26.3'
 folia-supported: true

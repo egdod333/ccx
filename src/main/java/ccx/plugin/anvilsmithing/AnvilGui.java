@@ -1,12 +1,14 @@
 package ccx.plugin.anvilsmithing;
 
 import ccx.plugin.Main;
+import com.google.common.base.Preconditions;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.*;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.Directional;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -31,26 +33,37 @@ import java.util.*;
 import static java.lang.Math.PI;
 
 public class AnvilGui implements Listener {
+    private static Material[] anvil_mats;
+    private static Material[] hammer_mats;
+    private static boolean anyStrictEqualFast(Object[] arr,Object v){for(Object i:arr){if(v==i){return true;}}return false;}
+    private static boolean anyEqualFast(Object[] arr,Object v){for(Object i:arr){if(v.equals(i)){return true;}}return false;}
     public static class AnvilInventoryCustom implements InventoryHolder {
-        private static final ItemStack PLACEHOLDER_ITEM=ItemStack.of(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+        private static ItemStack
+                BACKGROUND_ITEM,
+                INVALID_ITEM;
+        public static final ItemStack[] CRAFT_BTNS =new ItemStack[8];
+        public static boolean immovable(ItemStack i){return i.equals(BACKGROUND_ITEM)||i.equals(INVALID_ITEM)||anyEqualFast(CRAFT_BTNS,i);}
         public UUID user=null;
         public Location location;
         public ItemDisplay leftDisplay=null,rightDisplay=null;
-        static{
-            PLACEHOLDER_ITEM.editMeta((m)->{
-                m.customName(Component.empty());
-                m.setMaxStackSize(1);
-            });
-        }
         private final Inventory inventory;
+        private final Inventory craftingInventory;
         public AnvilInventoryCustom(Location loc,ItemStack left,ItemStack right){
             location=loc;
             inventory=Main.SERVER.createInventory(this,9,Component.text("Anvil"));
             inventory.setStorageContents(new ItemStack[]{
-                PLACEHOLDER_ITEM.clone(),PLACEHOLDER_ITEM.clone(),PLACEHOLDER_ITEM.clone(),
-                (left==null)?ItemStack.of(Material.AIR):left,PLACEHOLDER_ITEM.clone(),(right==null)?ItemStack.of(Material.AIR):right,
-                PLACEHOLDER_ITEM.clone(),PLACEHOLDER_ITEM.clone(),PLACEHOLDER_ITEM.clone()});
-//            updateDisplayEntities();
+                    BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM,
+                (left==null)?ItemStack.of(Material.AIR):left, BACKGROUND_ITEM,(right==null)?ItemStack.of(Material.AIR):right,
+                    BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM,});
+            craftingInventory=Main.SERVER.createInventory(this,9*4,Component.text("Anvil (Crafting)"));
+            craftingInventory.addItem(
+                    BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM,
+                    Objects.requireNonNullElse(getLeftItem(),INVALID_ITEM), BACKGROUND_ITEM,Objects.requireNonNullElse(getRightItem(),INVALID_ITEM),//no .clone() no prablem
+                    BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM,
+                    BACKGROUND_ITEM,CRAFT_BTNS[0],CRAFT_BTNS[1],CRAFT_BTNS[2], BACKGROUND_ITEM,CRAFT_BTNS[4],CRAFT_BTNS[5],CRAFT_BTNS[6], BACKGROUND_ITEM,
+                    BACKGROUND_ITEM,CRAFT_BTNS[3], BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM,CRAFT_BTNS[7], BACKGROUND_ITEM,
+                    BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM, BACKGROUND_ITEM
+            );
         }
         public void cleanup(){
             if(Main.PLUGIN.isEnabled()){INVENTORIES.remove(location.getBlock().getState());}else{
@@ -73,11 +86,9 @@ public class AnvilGui implements Listener {
             });
         }
         @Override
-        public @NonNull Inventory getInventory(){
-            return this.inventory;
-        }
-        public @Nullable ItemStack getLeftItem() {return this.inventory.getItem(3);}
-        public @Nullable ItemStack getRightItem(){return this.inventory.getItem(5);}
+        public @NonNull Inventory getInventory(){return inventory;}
+        public @Nullable ItemStack getLeftItem() {return inventory.getItem(3);}
+        public @Nullable ItemStack getRightItem(){return inventory.getItem(5);}
         private static final float offset=0.25f;
         public void updateDisplayEntities(){
             if(location==null){return;}
@@ -99,10 +110,8 @@ public class AnvilGui implements Listener {
                 ()-> {
                     for (ItemDisplay e:location.getNearbyEntitiesByType(ItemDisplay.class,0.01)){
                         if(rightDisplay==e){continue;}
-                        Main.LOG.info("reusing left item display");
                         return (leftDisplay=e);
                     }
-                    Main.LOG.info("making new left item display");
                     return (leftDisplay=location.getWorld().spawn(location, ItemDisplay.class));
                 }
             ).setTransformation(new Transformation(
@@ -116,10 +125,8 @@ public class AnvilGui implements Listener {
                 ()-> {
                     for (ItemDisplay e:location.getNearbyEntitiesByType(ItemDisplay.class,0.01)){
                         if(leftDisplay==e){continue;}
-                        Main.LOG.info("reusing right item display");
                         return (rightDisplay=e);
                     }
-                    Main.LOG.info("making new right item display");
                     return (rightDisplay=location.getWorld().spawn(location, ItemDisplay.class));
                 }
             ).setTransformation(new Transformation(
@@ -129,6 +136,20 @@ public class AnvilGui implements Listener {
                 rightRot
             ));
             rightDisplay.setItemStack(getRightItem());
+            craftingInventory.setItem(3,getLeftItem());
+            craftingInventory.setItem(5,getRightItem());
+        }
+    }
+    public static void loadItemsFromConfig(FileConfiguration cfg){
+        anvil_mats=cfg.getStringList("anvils.anvil_blocks").stream().map(Material::matchMaterial).toArray(Material[]::new);
+        Preconditions.checkArgument(anvil_mats.length>0,"Couldn't load anvils.anvil_blocks from config.yaml");
+
+        hammer_mats=cfg.getStringList("anvils.hammer_items").stream().map(Material::matchMaterial).toArray(Material[]::new);
+        Preconditions.checkArgument(hammer_mats.length>0,"Couldn't load anvils.hammer_items from config.yaml");
+        AnvilInventoryCustom.BACKGROUND_ITEM=cfg.getItemStack("anvils.background_item",Main.SERVER.getItemFactory().createItemStack("minecraft:light_gray_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=\"\"]"));
+        AnvilInventoryCustom.INVALID_ITEM   =cfg.getItemStack("anvils.invalid_item",   Main.SERVER.getItemFactory().createItemStack("minecraft:barrier[minecraft:max_stack_size=1,minecraft:custom_name=\"\"]"));
+        for (int i=0;i<8;i++){
+            AnvilInventoryCustom.CRAFT_BTNS[i]=cfg.getItemStack("anvils.button_items["+i+"]",Main.SERVER.getItemFactory().createItemStack("minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=\""+i+"\"]"));
         }
     }
     public static final Map<BlockState,AnvilInventoryCustom> INVENTORIES =new HashMap<>();
@@ -136,9 +157,6 @@ public class AnvilGui implements Listener {
     private static final @NotNull NamespacedKey ANVIL_INVENTORY_NSKEY=new NamespacedKey(Main.getPlugin(Main.class),"anvil_inventory");
     private static final @NotNull PersistentDataType<int[], int[]> ANVIL_COORDS_PERSISTENCE_TYPE=PersistentDataType.INTEGER_ARRAY;
     private static final @NotNull PersistentDataType<List<List<byte[]>>, List<List<byte[]>>> ANVIL_INVENTORY_PERSISTENCE_TYPE=PersistentDataType.LIST.listTypeFrom(PersistentDataType.LIST.byteArrays());
-    private static final Material[] anvil_mats ={
-            Material.ANVIL,Material.CHIPPED_ANVIL,Material.DAMAGED_ANVIL
-    };
     public static void saveAnvilInventories(List<World> worlds){
         for(World world:worlds) {
             Main.LOG.info("Saving anvil data for "+world.getName());
@@ -150,10 +168,10 @@ public class AnvilGui implements Listener {
                 }
                 ArrayList<byte[]> l1 = new ArrayList<>();
                 ItemStack lItem=v.getLeftItem();
-                if((lItem!=null)&&(!lItem.isEmpty())){l1.add(lItem.serializeAsBytes());}else{l1.add(ItemStack.of(Material.AIR).serializeAsBytes());}
+                if((lItem!=null)&&(!lItem.isEmpty())){l1.add(lItem.serializeAsBytes());}/*can't add null so we just don't and if */
                 ItemStack rItem=v.getRightItem();
-                if((rItem!=null)&&(!rItem.isEmpty())){l1.add(rItem.serializeAsBytes());}else{l1.add(ItemStack.of(Material.AIR).serializeAsBytes());}
-                l.add(l1);
+                if((rItem!=null)&&(!rItem.isEmpty())){l1.add(rItem.serializeAsBytes());}/*there's a right item with no left it goes to left on server restart*/
+                l.add(l1);//not really a big deal i don't care
                 coords.add(k.getX());
                 coords.add(k.getY());
                 coords.add(k.getZ());
@@ -183,16 +201,13 @@ public class AnvilGui implements Listener {
                     Location loc=new Location(world,x,y,z);
                     Main.SERVER.getRegionScheduler().execute(plugin,loc,()->{
                         BlockState key=world.getBlockState(x,y,z);
-                        if(Arrays.stream(anvil_mats).anyMatch((m)->m.equals(key.getType()))){
-                            if(items.size()==2){
-                                INVENTORIES.put(key,new AnvilInventoryCustom(loc,ItemStack.deserializeBytes(items.get(0)),ItemStack.deserializeBytes(items.get(1))));
-                                Main.LOG.info("Retrieved anvil data for "+key.getLocation());
-                            }else{
-                                Main.LOG.info("Too many items in anvil data at "+key.getLocation()+": "+items.size());
-                            }
-                        }else{
-                            Main.LOG.warning("Found anvil data for a non-anvil block at "+key.getLocation()+" ("+key.getType()+"), discarding");
-                        }
+                        for(Material j:anvil_mats){if(j==key.getType()){
+                            INVENTORIES.put(key,new AnvilInventoryCustom(loc,
+                                (!items.isEmpty())?ItemStack.deserializeBytes(items.get(0)):ItemStack.of(Material.AIR),
+                                (items.size()>1)  ?ItemStack.deserializeBytes(items.get(1)):ItemStack.of(Material.AIR)));
+                            return;
+                        }}
+                        Main.LOG.warning("Found anvil data for a non-anvil block at "+key.getLocation()+" ("+key.getType()+"), discarding");
                     });
                     i++;
                 }
@@ -203,9 +218,7 @@ public class AnvilGui implements Listener {
     @EventHandler
     public void onOpenAnvil(InventoryOpenEvent event){
         Location location = event.getInventory().getLocation();
-        if((location==null)||Arrays.stream(anvil_mats).noneMatch((a)->(a==location.getBlock().getType()))){
-            return;
-        }
+        if((location==null)||!anyStrictEqualFast(anvil_mats,location.getBlock().getBlockData().getMaterial())){return;}
         event.setCancelled(true);
         AnvilInventoryCustom inv=INVENTORIES.computeIfAbsent(
             location.getBlock().getState(),
@@ -213,7 +226,11 @@ public class AnvilGui implements Listener {
         );
         if(inv.user==null){
             inv.user=event.getPlayer().getUniqueId();
-            event.getPlayer().openInventory(inv.getInventory());
+            if(anyStrictEqualFast(hammer_mats,event.getPlayer().getInventory().getItemInMainHand().getType())){
+               event.getPlayer().openInventory(inv.craftingInventory);
+            }else {
+                event.getPlayer().openInventory(inv.getInventory());
+            }
         }else{
             event.getPlayer().sendActionBar(Component.text("This anvil is being used by "+inv.user).color(TextColor.color(Color.RED)));
         }
@@ -229,10 +246,18 @@ public class AnvilGui implements Listener {
     @EventHandler
     public void onGuiClick(InventoryClickEvent event){
         ItemStack i=event.getCurrentItem();
-        if((i!=null)&&i.equals(AnvilInventoryCustom.PLACEHOLDER_ITEM)){
+        if((i!=null)&&AnvilInventoryCustom.immovable(i)){
             event.setCancelled(true);return;
         }
-        if((event.getInventory().getHolder() instanceof AnvilInventoryCustom inv)&&(event.getClickedInventory()==inv.inventory)){
+        if((event.getInventory().getHolder() instanceof AnvilInventoryCustom inv)){
+            if(event.getInventory()==inv.craftingInventory){
+                byte btn=0;
+                for(ItemStack j:AnvilInventoryCustom.CRAFT_BTNS){
+                    if(j.equals(i)){break;}
+                    btn++;
+                }
+                event.setCancelled(true);return;
+            }
             inv.updateDisplayEntities();
         }
     }

@@ -1,7 +1,9 @@
 package ccx.plugin;
+import ccx.plugin.anvilsmithing.AnvilCraftingRecipes;
 import ccx.plugin.anvilsmithing.AnvilGui;
 import io.papermc.paper.threadedregions.scheduler.RegionScheduler;
 import org.bukkit.Server;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -23,6 +25,9 @@ public class Main extends JavaPlugin {
     public void onEnable(){
         Server server=getServer();
         server.getPluginManager().registerEvents(new AnvilGui(),this);
+        FileConfiguration cfg=getConfig();
+        AnvilGui.loadItemsFromConfig(cfg);
+        AnvilCraftingRecipes.loadRecipes(cfg);
         AnvilGui.loadAnvilInventories(this);
     }
     @Override
