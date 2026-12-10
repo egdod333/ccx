@@ -10,8 +10,10 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 
 public class AnvilCraftingRecipes {
-    public static ArrayList<ItemStack> ins0=new ArrayList<>(),ins1=new ArrayList<>(),outs=new ArrayList<>();
-    public static ArrayList<byte[]> seqs=new ArrayList<>();
+    private static final ArrayList<ItemStack> ins0l =new ArrayList<>(), ins1l =new ArrayList<>(), outsl =new ArrayList<>();
+    private static final ArrayList<byte[]> seqsl =new ArrayList<>();
+    public static ItemStack[] ins0,ins1,outs;
+    public static byte[][] seqs;
     private static ItemStack getItem(Object v){
         if(v instanceof LinkedHashMap<?,?> v1){
             ItemStack out=Main.SERVER.getItemFactory().createItemStack((String)v1.get("item"));
@@ -43,7 +45,14 @@ public class AnvilCraftingRecipes {
             Preconditions.checkArgument(in0!=null,"Need at least 1 input for anvil recipe outputting "+out);
             if(in1==null){in1=ItemStack.of(Material.AIR);}
             Preconditions.checkArgument((seq!=null)&&(seq.length>0),"Need a button sequence for anvil recipe outputting "+out);
-            ins0.add(in0);ins1.add(in1);outs.add(out);seqs.add(seq);
+            ins0l.add(in0);
+            ins1l.add(in1);
+            outsl.add(out);
+            seqsl.add(seq);
         }
+        ins0=ins0l.toArray(ItemStack[]::new);
+        ins1=ins1l.toArray(ItemStack[]::new);
+        outs=outsl.toArray(ItemStack[]::new);
+        seqs=seqsl.toArray(byte[][]::new);
     }
 }
