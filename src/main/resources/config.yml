@@ -29,3 +29,31 @@ anvils:
         out: {item: minecraft:diamond,cnt: 9},
         seq: [0,1,2]
     }
+knapping:
+  - {main_hand: minecraft:cobblestone}:
+    - {
+      width: 3,height: 3,
+      shape: >
+        XXX
+        OOO
+        OOO
+      ,
+      result: minecraft:stone_pickaxe,
+    }
+  - {main_hand: minecraft:flint,off_hand: minecraft:iron_ingot}:
+    - {
+        width: 2,height: 2,
+        shape: >
+          XO
+          OX
+        ,
+        result: minecraft:flint_and_steel
+    }
+    - {
+      width: 2,height: 2,
+      shape: >
+        OX
+        XO
+      ,
+      result: minecraft:flint_and_steel
+    }
