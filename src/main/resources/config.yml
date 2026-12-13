@@ -33,7 +33,7 @@ knapping:
   - {main_hand: minecraft:cobblestone}:
     - {
       width: 3,height: 3,
-      shape: >
+      shape:
         XXX
         OOO
         OOO
@@ -43,7 +43,7 @@ knapping:
   - {main_hand: minecraft:flint,off_hand: minecraft:iron_ingot}:
     - {
         width: 2,height: 2,
-        shape: >
+        shape:
           XO
           OX
         ,
@@ -51,7 +51,7 @@ knapping:
     }
     - {
       width: 2,height: 2,
-      shape: >
+      shape:
         OX
         XO
       ,

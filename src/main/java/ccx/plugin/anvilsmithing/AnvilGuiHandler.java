@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 
 public class AnvilGuiHandler implements Listener {//should only be instantiated once, for events
-    public static final Map<BlockState, AnvilGui.AnvilInventoryCustom> INVENTORIES =new HashMap<>();
+    public static final Map<BlockState, AnvilGui> INVENTORIES =new HashMap<>();
     protected static Material[] anvil_mats;
     protected static Material[] hammer_mats;
     public static void loadItemsFromConfig(FileConfiguration cfg){
@@ -33,10 +33,10 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
 
         hammer_mats=cfg.getStringList("anvils.hammer_items").stream().map(Material::matchMaterial).toArray(Material[]::new);
         Preconditions.checkArgument(hammer_mats.length>0,"Couldn't load anvils.hammer_items from config.yaml");
-        AnvilGui.AnvilInventoryCustom.BACKGROUND_ITEM=cfg.getItemStack("anvils.background_item", Main.SERVER.getItemFactory().createItemStack("minecraft:light_gray_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=\"\"]"));
-        AnvilGui.AnvilInventoryCustom.INVALID_ITEM   =cfg.getItemStack("anvils.invalid_item",   Main.SERVER.getItemFactory().createItemStack("minecraft:barrier[minecraft:max_stack_size=1,minecraft:custom_name=\"\"]"));
+        AnvilGui.BACKGROUND_ITEM=cfg.getItemStack("anvils.background_item", Main.SERVER.getItemFactory().createItemStack("minecraft:light_gray_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=\"\"]"));
+        AnvilGui.INVALID_ITEM   =cfg.getItemStack("anvils.invalid_item",   Main.SERVER.getItemFactory().createItemStack("minecraft:barrier[minecraft:max_stack_size=1,minecraft:custom_name=\"\"]"));
         for (int i=0;i<8;i++){
-            AnvilGui.AnvilInventoryCustom.CRAFT_BTNS[i]=cfg.getItemStack("anvils.button_items["+i+"]",Main.SERVER.getItemFactory().createItemStack("minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=\""+i+"\"]"));
+            AnvilGui.CRAFT_BTNS[i]=cfg.getItemStack("anvils.button_items["+i+"]",Main.SERVER.getItemFactory().createItemStack("minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=\""+i+"\"]"));
         }
     }
     private static final @NotNull NamespacedKey ANVIL_COORDS_NSKEY=new NamespacedKey(Main.getPlugin(Main.class),"anvil_location");
@@ -88,7 +88,7 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
                     Main.SERVER.getRegionScheduler().execute(plugin,loc,()->{
                         BlockState key=world.getBlockState(x,y,z);
                         for(Material j:anvil_mats){if(j==key.getType()){
-                            INVENTORIES.put(key,new AnvilGui.AnvilInventoryCustom(loc,
+                            INVENTORIES.put(key,new AnvilGui(loc,
                                     (!items.isEmpty())?ItemStack.deserializeBytes(items.get(0)):ItemStack.of(Material.AIR),
                                     (items.size()>1)  ?ItemStack.deserializeBytes(items.get(1)):ItemStack.of(Material.AIR)));
                             return;
@@ -106,9 +106,9 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
         Location location = event.getInventory().getLocation();
         if((location==null)||!Util.anyStrictEqualFast(anvil_mats,location.getBlock().getBlockData().getMaterial())){return;}
         event.setCancelled(true);
-        AnvilGui.AnvilInventoryCustom inv=INVENTORIES.computeIfAbsent(
+        AnvilGui inv=INVENTORIES.computeIfAbsent(
                 location.getBlock().getState(),
-                (_)->new AnvilGui.AnvilInventoryCustom(location,null,null)
+                (_)->new AnvilGui(location,null,null)
         );
         if(inv.user==null){
             inv.user=event.getPlayer().getUniqueId();
@@ -123,21 +123,21 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
     }
     @EventHandler
     public void onCloseAnvil(InventoryCloseEvent event){
-        if(!(event.getInventory().getHolder() instanceof AnvilGui.AnvilInventoryCustom inv)){return;}
+        if(!(event.getInventory().getHolder() instanceof AnvilGui inv)){return;}
         inv.user=null;
         inv.updateDisplayEntities();
         inv.updateCraftingInventory();
     }
     @EventHandler
     public void onGuiClick(InventoryClickEvent event){
-        if((event.getInventory().getHolder() instanceof AnvilGui.AnvilInventoryCustom inv)){
+        if((event.getInventory().getHolder() instanceof AnvilGui inv)){
             ItemStack i=event.getCurrentItem();
-            if((i!=null)&& AnvilGui.AnvilInventoryCustom.immovable(i)){
+            if((i!=null)&& AnvilGui.immovable(i)){
                 event.setCancelled(true);
             }
             if(event.getInventory()==inv.craftingInventory){
                 byte btn=0;
-                for(ItemStack j: AnvilGui.AnvilInventoryCustom.CRAFT_BTNS){
+                for(ItemStack j: AnvilGui.CRAFT_BTNS){
                     if(j.equals(i)){break;}
                     btn++;
                 }
