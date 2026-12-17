@@ -27,7 +27,7 @@ public class KnappingRecipe implements Recipe{
         this.parent=parent;
         this.pattern=new boolean[parent.width*parent.height];
         int i=0;
-        String s=Arrays.stream(pattern.split("\\s")).reduce((a,b)->a+b).get();
+        String s=Arrays.stream(pattern.split("\\s")).reduce((a,b)->a+b).get();//baaah it doesn't matter
         Preconditions.checkArgument(s.length() == (parent.width * parent.height),"Pattern length doesn't match");
         for(byte j:s.getBytes()){
             this.pattern[i]=j=='X';i++;

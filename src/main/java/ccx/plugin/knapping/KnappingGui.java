@@ -17,6 +17,8 @@ public class KnappingGui implements InventoryHolder{
     private final @NotNull KnappingRecipeGroup recipe;
     private final int output_slot;
     private final boolean@NotNull[] pattern;
+    boolean paid;
+    boolean empty=false;
     @Override public @NotNull Inventory getInventory(){return inventory;}
     public KnappingGui(@NonNull KnappingRecipeGroup recipe){
         this.recipe=recipe;
@@ -40,13 +42,27 @@ public class KnappingGui implements InventoryHolder{
         }
         pattern=new boolean[recipe.height*recipe.width];
         Arrays.fill(pattern,true);
+        paid=recipe.lenient;
+    }
+    private void enactCosts(InventoryClickEvent event){
+        if(event.getView().getBottomInventory() instanceof PlayerInventory inv){
+            inv.getItemInMainHand().add(-recipe.cost_main);
+            inv.getItemInOffHand() .add(-recipe.cost_off );
+        }else{
+            throw new IllegalStateException("Only a playerinventory can open a knapping view!");
+        }
+        paid=true;
     }
     public void chip(InventoryClickEvent event){
+        if(empty){event.setCancelled(true);return;}
+        if(!paid){enactCosts(event);}
         int index=event.getSlot();
         if(index==output_slot){
+            if(recipe.lenient||!paid){enactCosts(event);}
             ItemStack i=event.getCurrentItem();
             inventory.setContents(new ItemStack[0]);
             event.setCurrentItem(i);
+            empty=true;
             return;
         }
         if((event.getCurrentItem()==null)||!event.getCurrentItem().equals(recipe.fill)){
@@ -64,7 +80,6 @@ public class KnappingGui implements InventoryHolder{
         }
         event.setCancelled(true);
         if(m_index>=pattern.length){
-            Main.LOG.info("FAG");
             event.setCancelled(true);return;
         }
         pattern[m_index]=false;

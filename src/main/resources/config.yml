@@ -38,8 +38,8 @@ knapping:
         OOO
       ,
       result: minecraft:stone_pickaxe
-    }
-  - {main_hand: minecraft:flint,off_hand: minecraft:iron_ingot,fill: minecraft:gray_stained_glass_pane,dims: [2,2],cost: [1,1]}:
+    } #lenient=true makes it so that the items are only sacrificed at the end, like clay
+  - {main_hand: minecraft:flint,off_hand: minecraft:iron_ingot,fill: minecraft:gray_stained_glass_pane,dims: [2,2],cost: [1,1],lenient: true}:
     - {
         shape:
           XO
