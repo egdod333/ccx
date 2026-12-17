@@ -54,5 +54,6 @@ public class AnvilCraftingRecipes {
         ins1=ins1l.toArray(ItemStack[]::new);
         outs=outsl.toArray(ItemStack[]::new);
         seqs=seqsl.toArray(byte[][]::new);
+        Main.LOG.info("Loaded "+ins0.length+" anvil recipes");
     }
 }

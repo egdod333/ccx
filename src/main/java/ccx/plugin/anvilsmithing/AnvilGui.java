@@ -19,12 +19,11 @@ import org.jspecify.annotations.NonNull;
 import java.util.*;
 
 import ccx.plugin.Util;
+import static ccx.plugin.Util.BACKGROUND_ITEM;
+import static ccx.plugin.Util.INVALID_ITEM;
 import static java.lang.Math.PI;
 
 public class AnvilGui implements InventoryHolder {
-    public static ItemStack
-            BACKGROUND_ITEM,
-            INVALID_ITEM;
     public static final ItemStack[] CRAFT_BTNS =new ItemStack[8];
     public static boolean immovable(@NonNull ItemStack i){return i.equals(BACKGROUND_ITEM)||i.equals(INVALID_ITEM)||Util.anyEqualFast(CRAFT_BTNS,i);}
     public UUID user=null;

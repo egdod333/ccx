@@ -1,15 +1,15 @@
 anvils:
-  background_item: minecraft:light_gray_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=""]
-  invalid_item:    minecraft:barrier[minecraft:max_stack_size=1,minecraft:custom_name=""]
+  background_item: minecraft:light_gray_stained_glass_pane
+  invalid_item:    minecraft:barrier
   button_items:
-    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="1"]
-    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="2"]
-    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="3"]
-    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="4"]
-    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="5"]
-    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="6"]
-    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="7"]
-    - minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name="8"]
+    - minecraft:lime_stained_glass_pane[minecraft:custom_name="1"]
+    - minecraft:lime_stained_glass_pane[minecraft:custom_name="3"]
+    - minecraft:lime_stained_glass_pane[minecraft:custom_name="4"]
+    - minecraft:lime_stained_glass_pane[minecraft:custom_name="5"]
+    - minecraft:lime_stained_glass_pane[minecraft:custom_name="2"]
+    - minecraft:lime_stained_glass_pane[minecraft:custom_name="6"]
+    - minecraft:lime_stained_glass_pane[minecraft:custom_name="7"]
+    - minecraft:lime_stained_glass_pane[minecraft:custom_name="8"]
   anvil_blocks:
     - minecraft:anvil
     - minecraft:chipped_anvil
@@ -30,19 +30,17 @@ anvils:
         seq: [0,1,2]
     }
 knapping:
-  - {main_hand: minecraft:cobblestone}:
+  - {main_hand: minecraft:cobblestone,fill: minecraft:gray_stained_glass_pane,width: 3,height: 3,cost: 3}:
     - {
-      width: 3,height: 3,
       shape:
         XXX
         OOO
         OOO
       ,
-      result: minecraft:stone_pickaxe,
+      result: minecraft:stone_pickaxe
     }
-  - {main_hand: minecraft:flint,off_hand: minecraft:iron_ingot}:
+  - {main_hand: minecraft:flint,off_hand: minecraft:iron_ingot,fill: minecraft:gray_stained_glass_pane,dims: [2,2],cost: [1,1]}:
     - {
-        width: 2,height: 2,
         shape:
           XO
           OX
@@ -50,7 +48,6 @@ knapping:
         result: minecraft:flint_and_steel
     }
     - {
-      width: 2,height: 2,
       shape:
         OX
         XO

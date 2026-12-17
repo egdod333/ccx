@@ -27,15 +27,12 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
     public static final Map<BlockState, AnvilGui> INVENTORIES =new HashMap<>();
     protected static Material[] anvil_mats;
     protected static Material[] hammer_mats;
-    public static void loadItemsFromConfig(FileConfiguration cfg){
+    public static void loadItems(FileConfiguration cfg){
         anvil_mats=cfg.getStringList("anvils.anvil_blocks").stream().map(Material::matchMaterial).toArray(Material[]::new);
         Preconditions.checkArgument(anvil_mats.length>0,"Couldn't load anvils.anvil_blocks from config.yaml");
-
         hammer_mats=cfg.getStringList("anvils.hammer_items").stream().map(Material::matchMaterial).toArray(Material[]::new);
         Preconditions.checkArgument(hammer_mats.length>0,"Couldn't load anvils.hammer_items from config.yaml");
-        AnvilGui.BACKGROUND_ITEM=cfg.getItemStack("anvils.background_item", Main.SERVER.getItemFactory().createItemStack("minecraft:light_gray_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=\"\"]"));
-        AnvilGui.INVALID_ITEM   =cfg.getItemStack("anvils.invalid_item",   Main.SERVER.getItemFactory().createItemStack("minecraft:barrier[minecraft:max_stack_size=1,minecraft:custom_name=\"\"]"));
-        for (int i=0;i<8;i++){
+        for(int i=0;i<8;i++){//buttons have defaults, anvils & hammers don't
             AnvilGui.CRAFT_BTNS[i]=cfg.getItemStack("anvils.button_items["+i+"]",Main.SERVER.getItemFactory().createItemStack("minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=\""+i+"\"]"));
         }
     }
@@ -73,7 +70,7 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
             );
         }
     }
-    public static void loadAnvilInventories(Plugin plugin){
+    public static void loadInventories(Plugin plugin){
         List<World> worlds=Main.SERVER.getWorlds();
         for(World world:worlds){
             Main.LOG.info("Loading anvil data for "+world.getName());
