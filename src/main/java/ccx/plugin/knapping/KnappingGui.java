@@ -5,7 +5,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.*;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Arrays;
@@ -60,15 +59,15 @@ public class KnappingGui implements InventoryHolder{
         if(index==output_slot){
             if(recipe.lenient||!paid){enactCosts(event);}
             ItemStack i=event.getCurrentItem();
-            inventory.setContents(new ItemStack[0]);
+            ItemStack[] contents=inventory.getStorageContents();
+            Arrays.fill(contents,BACKGROUND_ITEM);
+            inventory.setStorageContents(contents);
             event.setCurrentItem(i);
             empty=true;
             return;
         }
-        if((event.getCurrentItem()==null)||!event.getCurrentItem().equals(recipe.fill)){
-            event.setCancelled(true);
-            return;
-        }
+        event.setCancelled(true);
+        if((event.getCurrentItem()==null)||!event.getCurrentItem().equals(recipe.fill)){return;}
         int m_index;//matric index
         if(output_slot==0){
             inventory.setItem(index,null);
@@ -78,11 +77,9 @@ public class KnappingGui implements InventoryHolder{
             index-=9;
             m_index=((index%9)-1)+((index/9)*recipe.width);
         }
-        event.setCancelled(true);
-        if(m_index>=pattern.length){
-            event.setCancelled(true);return;
-        }
+        if(m_index>=pattern.length){return;}
         pattern[m_index]=false;
+        inventory.setItem(index,BACKGROUND_ITEM);
         checkOutput();
     }
     public void checkOutput(){
