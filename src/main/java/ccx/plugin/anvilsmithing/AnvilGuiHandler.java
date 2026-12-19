@@ -143,9 +143,7 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
             locations.computeIfAbsent(c,(_)->new ArrayList<>()).add(new int[]{(k.getX()%16+16)%16,k.getY(),(k.getZ()%16+16)%16});
             items.computeIfAbsent(c,(_)->new ArrayList<>()).add(ItemStack.serializeItemsAsBytes(new ItemStack[]{v.getLeftItem(),v.getRightItem()}));
         });
-        Main.LOG.info("Saving for all locations: "+locations+"("+locations.size()+")");
         locations.forEach((k,v)->{
-            Main.LOG.info("Saving anvils for "+k.getX()+","+k.getZ());
             int[] v1=new int[v.size()*3];
             for(int i=0;i<v.size();i++){
                 int[] v2=v.get(i);
@@ -153,7 +151,6 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
             }
             k.getPersistentDataContainer().set(ANVIL_COORDS_NSKEY,ANVIL_COORDS_PERSISTENCE_TYPE,v1);
             List<byte[]> l=items.get(k);
-            Main.LOG.info("Saved "+l.size()+" anvils");
             k.getPersistentDataContainer().set(ANVIL_INVENTORY_NSKEY,ANVIL_INVENTORY_PERSISTENCE_TYPE,l);
         });
     }
