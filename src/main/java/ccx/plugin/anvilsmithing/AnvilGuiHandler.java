@@ -15,6 +15,8 @@ import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.WorldSaveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -39,65 +41,7 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
     private static final @NotNull NamespacedKey ANVIL_COORDS_NSKEY=new NamespacedKey(Main.getPlugin(Main.class),"anvil_location");
     private static final @NotNull NamespacedKey ANVIL_INVENTORY_NSKEY=new NamespacedKey(Main.getPlugin(Main.class),"anvil_inventory");
     private static final @NotNull PersistentDataType<int[], int[]> ANVIL_COORDS_PERSISTENCE_TYPE=PersistentDataType.INTEGER_ARRAY;
-    private static final @NotNull PersistentDataType<List<List<byte[]>>, List<List<byte[]>>> ANVIL_INVENTORY_PERSISTENCE_TYPE=PersistentDataType.LIST.listTypeFrom(PersistentDataType.LIST.byteArrays());
-    public static void saveAnvilInventories(List<World> worlds){
-        for(World world:worlds) {
-            Main.LOG.info("Saving anvil data for "+world.getName());
-            ArrayList<List<byte[]>> l = new ArrayList<>();
-            ArrayList<Integer> coords = new ArrayList<>();
-            INVENTORIES.forEach((k, v) -> {
-                if (k.getWorld() != (world)) {
-                    return;
-                }
-                ArrayList<byte[]> l1 = new ArrayList<>();
-                ItemStack lItem=v.getLeftItem();
-                if((lItem!=null)&&(!lItem.isEmpty())){l1.add(lItem.serializeAsBytes());}/*can't add null so we just don't and if */
-                ItemStack rItem=v.getRightItem();
-                if((rItem!=null)&&(!rItem.isEmpty())){l1.add(rItem.serializeAsBytes());}/*there's a right item with no left it goes to left on server restart*/
-                l.add(l1);//not really a big deal i don't care
-                coords.add(k.getX());
-                coords.add(k.getY());
-                coords.add(k.getZ());
-            });
-            PersistentDataContainer pdc=world.getPersistentDataContainer();
-            pdc.set(ANVIL_INVENTORY_NSKEY,
-                    ANVIL_INVENTORY_PERSISTENCE_TYPE,
-                    l
-            );
-            pdc.set(ANVIL_COORDS_NSKEY,
-                    ANVIL_COORDS_PERSISTENCE_TYPE,
-                    Arrays.stream(coords.toArray()).mapToInt(i -> (int) i).toArray()//list<integer>->int[]
-            );
-        }
-    }
-    public static void loadInventories(Plugin plugin){
-        List<World> worlds=Main.SERVER.getWorlds();
-        for(World world:worlds){
-            Main.LOG.info("Loading anvil data for "+world.getName());
-            List<List<byte[]>> lists=world.getPersistentDataContainer().get(ANVIL_INVENTORY_NSKEY,ANVIL_INVENTORY_PERSISTENCE_TYPE);
-            int[] coords=world.getPersistentDataContainer().get(ANVIL_COORDS_NSKEY,ANVIL_COORDS_PERSISTENCE_TYPE);
-            if((lists!=null)&&(coords!=null)){
-                int i=0;
-                for(List<byte[]> items:lists){
-                    if((3*i+2)>=coords.length){break;}
-                    int x=coords[3*i],y=coords[3*i+1],z=coords[3*i+2];
-                    Location loc=new Location(world,x,y,z);
-                    Main.SERVER.getRegionScheduler().execute(plugin,loc,()->{
-                        BlockState key=world.getBlockState(x,y,z);
-                        for(Material j:anvil_mats){if(j==key.getType()){
-                            INVENTORIES.put(key,new AnvilGui(loc,
-                                    (!items.isEmpty())?ItemStack.deserializeBytes(items.get(0)):ItemStack.of(Material.AIR),
-                                    (items.size()>1)  ?ItemStack.deserializeBytes(items.get(1)):ItemStack.of(Material.AIR)));
-                            return;
-                        }}
-                        Main.LOG.warning("Found anvil data for a non-anvil block at "+key.getLocation()+" ("+key.getType()+"), discarding");
-                    });
-                    i++;
-                }
-            }
-        }
-//        ItemStack.deserializeBytes()
-    }
+    private static final @NotNull PersistentDataType<List<byte[]>,List<byte[]>> ANVIL_INVENTORY_PERSISTENCE_TYPE=PersistentDataType.LIST.byteArrays();
     @EventHandler
     public void onOpenAnvil(InventoryOpenEvent event){
         Location location = event.getInventory().getLocation();
@@ -164,5 +108,53 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
             INVENTORIES.get(block).onBreak();
             INVENTORIES.get(block).cleanup();
         }
+    }
+    @EventHandler
+    public void onLoadChunk(ChunkLoadEvent event){
+        Chunk chunk=event.getChunk();
+        PersistentDataContainer pdc=chunk.getPersistentDataContainer();
+        int[] coords=pdc.get(ANVIL_COORDS_NSKEY,ANVIL_COORDS_PERSISTENCE_TYPE);
+        List<byte[]> items=pdc.get(ANVIL_INVENTORY_NSKEY,ANVIL_INVENTORY_PERSISTENCE_TYPE);
+        if((coords!=null)&&(items!=null)){
+            for(int i=0;i<(coords.length/3);i++){
+                int x=coords[3*i],y=coords[3*i+1],z=coords[3*i+2];//local to chunk
+                if((x>15)||(z>15)||(x<0)||(y<0)){continue;}
+                BlockState key=chunk.getBlock(x,y,z).getState();
+                ItemStack[] stacks=ItemStack.deserializeItemsFromBytes(items.get(i));
+                for(Material j:anvil_mats){if(j==key.getType()) {
+                    INVENTORIES.put(key, new AnvilGui(
+                        key.getLocation(),
+                            stacks[0],
+                            stacks[1]
+                    ));
+                    break;
+                }}
+            }
+        }
+    }
+    @EventHandler
+    public void onWorldSave(WorldSaveEvent event){
+        World w=event.getWorld();
+        HashMap<Chunk,ArrayList<byte[]>> items=new HashMap<>();
+        HashMap<Chunk,ArrayList<int[]>> locations=new HashMap<>();
+        INVENTORIES.forEach((k,v)->{
+            if(k.getWorld()!=w){return;}
+            Chunk c=w.getChunkAt(k.getLocation());
+            locations.computeIfAbsent(c,(_)->new ArrayList<>()).add(new int[]{(k.getX()%16+16)%16,k.getY(),(k.getZ()%16+16)%16});
+            items.computeIfAbsent(c,(_)->new ArrayList<>()).add(ItemStack.serializeItemsAsBytes(new ItemStack[]{v.getLeftItem(),v.getRightItem()}));
+        });
+        Main.LOG.info("Saving for all locations: "+locations+"("+locations.size()+")");
+        locations.forEach((k,v)->{
+            Main.LOG.info("Saving anvils for "+k.getX()+","+k.getZ());
+            int[] v1=new int[v.size()*3];
+            for(int i=0;i<v.size();i++){
+                int[] v2=v.get(i);
+                v1[i*3]=v2[0];v1[i*3+1]=v2[1];v1[i*3+2]=v2[2];
+            }
+            k.getPersistentDataContainer().set(ANVIL_COORDS_NSKEY,ANVIL_COORDS_PERSISTENCE_TYPE,v1);
+            List<byte[]> l=items.get(k);
+            Main.LOG.info("Saved "+l.size()+" anvils");
+            k.getPersistentDataContainer().set(ANVIL_INVENTORY_NSKEY,ANVIL_INVENTORY_PERSISTENCE_TYPE,l);
+        });
     }
 }

@@ -5,7 +5,12 @@ import ccx.plugin.knapping.KnappingGuiHandler;
 import io.papermc.paper.threadedregions.scheduler.RegionScheduler;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventException;
+import org.bukkit.event.world.WorldSaveEvent;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.plugin.RegisteredListener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.logging.Logger;
@@ -24,18 +29,29 @@ public class Main extends JavaPlugin {
     }
     @Override
     public void onEnable(){
-        Server server=getServer();
-        server.getPluginManager().registerEvents(new AnvilGuiHandler(),this);
-        server.getPluginManager().registerEvents(new KnappingGuiHandler(),this);
+        PluginManager mng=getServer().getPluginManager();
+        mng.registerEvents(new AnvilGuiHandler(),this);
+        mng.registerEvents(new KnappingGuiHandler(),this);
         FileConfiguration cfg=getConfig();
         Util.loadItems(cfg);
         AnvilGuiHandler.loadItems(cfg);
         AnvilCraftingRecipes.loadRecipes(cfg);
         KnappingGuiHandler.loadRecipes(cfg);
-        AnvilGuiHandler.loadInventories(this);
     }
     @Override
     public void onDisable(){
-        AnvilGuiHandler.saveAnvilInventories(SERVER.getWorlds());
+
+        getServer().getWorlds().forEach((w)-> {
+            w.save();
+            WorldSaveEvent e=new WorldSaveEvent(w);//sybau
+            for (RegisteredListener i:WorldSaveEvent.getHandlerList().getRegisteredListeners()){
+                if(i.getPlugin()!=this){return;}
+                try {
+                    i.callEvent(e);
+                } catch (EventException ex) {
+                    throw new RuntimeException("Couldn't save world "+w,ex);
+                }
+            }
+        });
     }
 }
