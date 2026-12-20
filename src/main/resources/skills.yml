@@ -1,0 +1,33 @@
+default_rate_low: &rate_low {mul: 0.5,exp: 0.25}
+default_rate_medium: &rate_med {mul: 0.5,exp: 0.5}
+default_rate_high: &rate_high {mul: 1,exp: 0.5}
+skill_trees: #???
+  - weapons:
+    - Swords
+    - Axes
+    - {
+      name: Hammers,
+      cross_levels: [Smithing],
+      cross_rates: [*rate_low]
+    }
+  - building:
+    - {
+      name: Woodworking
+    }
+  - crafting:
+    - Carving
+    - {
+      name: Smithing,
+      children_share: *rate_med,
+      children: [
+        {
+            name: Light metalsmithing,
+            children_share: *rate_high,
+            children:[
+              Coppersmithing,
+              Goldsmithing
+            ]
+        },
+        Heavy metalsmithing
+      ]
+    }
