@@ -49,12 +49,13 @@ public class Main extends JavaPlugin {
         AnvilGuiHandler.loadItems(cfg);
         AnvilCraftingRecipes.loadRecipes(cfg);
         KnappingGuiHandler.loadRecipes(cfg);
+        SkillTree.registerSkills(getExtraConfig("skills.yml"));
     }
     @Override
     public void onDisable(){
         getServer().getWorlds().forEach((w)-> {
             w.save();
-            WorldSaveEvent e=new WorldSaveEvent(w);//sybau
+            WorldSaveEvent e=new WorldSaveEvent(w);//a poor man's manual save
             for (RegisteredListener i:WorldSaveEvent.getHandlerList().getRegisteredListeners()){
                 if(i.getPlugin()!=this){return;}
                 try {
