@@ -104,7 +104,7 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
     @EventHandler
     public void onBlockFall(BlockPhysicsEvent event){
         BlockState block=event.getBlock().getState();
-        if(INVENTORIES.containsKey(block)){//only physics event for anvil is fall
+        if(INVENTORIES.containsKey(block)&&event.getSourceBlock().getType()==Material.AIR){
             INVENTORIES.get(block).onBreak();
             INVENTORIES.get(block).cleanup();
         }
