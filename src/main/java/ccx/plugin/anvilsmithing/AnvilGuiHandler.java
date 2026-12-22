@@ -20,7 +20,6 @@ import org.bukkit.event.world.WorldSaveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -38,8 +37,8 @@ public class AnvilGuiHandler implements Listener {//should only be instantiated 
             AnvilGui.CRAFT_BTNS[i]=cfg.getItemStack("anvils.button_items["+i+"]",Main.SERVER.getItemFactory().createItemStack("minecraft:lime_stained_glass_pane[minecraft:max_stack_size=1,minecraft:custom_name=\""+i+"\"]"));
         }
     }
-    private static final @NotNull NamespacedKey ANVIL_COORDS_NSKEY=new NamespacedKey(Main.getPlugin(Main.class),"anvil_location");
-    private static final @NotNull NamespacedKey ANVIL_INVENTORY_NSKEY=new NamespacedKey(Main.getPlugin(Main.class),"anvil_inventory");
+    private static final @NotNull NamespacedKey ANVIL_COORDS_NSKEY=new NamespacedKey(Main.PLUGIN,"anvil_location");
+    private static final @NotNull NamespacedKey ANVIL_INVENTORY_NSKEY=new NamespacedKey(Main.PLUGIN,"anvil_inventory");
     private static final @NotNull PersistentDataType<int[], int[]> ANVIL_COORDS_PERSISTENCE_TYPE=PersistentDataType.INTEGER_ARRAY;
     private static final @NotNull PersistentDataType<List<byte[]>,List<byte[]>> ANVIL_INVENTORY_PERSISTENCE_TYPE=PersistentDataType.LIST.byteArrays();
     @EventHandler

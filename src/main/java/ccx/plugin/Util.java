@@ -1,7 +1,5 @@
 package ccx.plugin;
 
-import ccx.plugin.anvilsmithing.AnvilGui;
-import com.google.common.base.Preconditions;
 import net.kyori.adventure.text.Component;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.inventory.ItemStack;

@@ -1,6 +1,7 @@
 default_rate_low: &rate_low {mul: 0.5,exp: 0.25}
 default_rate_medium: &rate_med {mul: 0.5,exp: 0.5}
 default_rate_high: &rate_high {mul: 1,exp: 0.5}
+show_undeveloped_skill_trees: false
 skill_trees: #???
   - weapons:
     - Swords
