@@ -8,7 +8,6 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.Directional;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.*;
 import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.Nullable;
